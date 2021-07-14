@@ -1,3 +1,4 @@
+> 元記事: [StateNotifier, an improved ChangeNotifier](https://dev.to/marcossevilla/statenotifier-an-improved-changenotifier-3f84)
 Flutterを使い始めたばかりの人でも、数年使っている人でも、必ず出てきて、その周りには千差万別の視点があるテーマがあります：ステート管理です。
 
 状態管理はFlutterでは不可欠です。多くの人がアーキテクチャと混同したり、アーキテクチャが特定のステートハンドラに依存していると考えたりしています。しかし、実際には、ステート管理は、プロジェクトが持つことのできる優れたアーキテクチャのごく一部です。

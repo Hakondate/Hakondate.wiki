@@ -46,3 +46,46 @@ class MenusTable extends Table {               // 必ずTableを継承する
   ];
 }
 ```
+
+## 管理・操作クラスの実装
+テーブル設計を行った後は，そのテーブルを操作するクラスを作る必要がある．これもはこんだてのコードベースで解説する．  
+まず，ここまで書く．
+```
+part 'database_manager.g.dart';  // 自動生成を行うので，そのファイル名を指定する
+
+LazyDatabase _openConnection() { // DBとのコネクションを繋ぐ関数，ファイルの場所だけ要確認で後はコピペでおk
+  return LazyDatabase(() async {
+    final _dbFolder = await getApplicationDocumentsDirectory();
+    final _file = File(p.join(_dbFolder.path, 'db.sqlite')); // SQLファイルの置き場所
+    return VmDatabase(_file);
+  });
+}
+
+final DatabaseManager databaseManager = DatabaseManager(); // シングルトンで処理したいのでここで変数定義
+
+@UseMoor(tables: [ // @UseMoorアノテーションでMoorを識別，tables配列にこのDBmanagerで使うテーブルを定義
+  SchoolsTable,
+  MenusTable,
+  MenuDishesTable,
+  DishesTable,
+  DishFoodstuffsTable,
+  FoodstuffsTable,
+])
+class DatabaseManager extends _$DatabaseManager { // _$XXXを継承
+  DatabaseManager() : super(_openConnection());   // _openConnectionを行いながら継承先のコンストラクタを呼ぶ
+}
+```
+ここまで実装したら，色々エラーが吐かれていると思うが`flutter pub run build_runner build`することでファイルの生成とエラー解消ができる．  
+その後にDatabaseManagerの内部実装を行う．
+
+## 操作関数の実装
+操作系統はSQLの理解ができていれば問題なく読めると思う．また，[公式ページ](https://moor.simonbinder.eu/docs/getting-started/writing_queries/)を参考にすることで実装もできる．  
+ただ，Moorでカバーできない部分もあるのでそこだけ解説する．
+1. UNIQUE制約
+UNIQUE制約自体はテーブル定義の時点で行えるが，UNIQUE制約によるエラーのみを検知することができない(主キーによる競合は検知できる)．  
+よって，はこんだて内ではINSERT前にSELECTを行うことでUNIQUE制約による競合を解消している．  
+```
+final DishesSchema? _conflictSchema = await (select(dishesTable)..where((t) =>
+        t.name.equals(entry.name.value))).getSingleOrNull();
+if (_conflictSchema != null) return _conflictSchema.id;  // 競合データが存在した場合はそのIDを返して処理を終了させる
+```

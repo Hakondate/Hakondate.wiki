@@ -81,11 +81,18 @@ class DatabaseManager extends _$DatabaseManager { // _$XXXを継承
 ## 操作関数の実装
 操作系統はSQLの理解ができていれば問題なく読めると思う．また，[公式ページ](https://moor.simonbinder.eu/docs/getting-started/writing_queries/)を参考にすることで実装もできる．  
 ただ，Moorでカバーできない部分もあるのでそこだけ解説する．
-1. UNIQUE制約
+1. UNIQUE制約  
 UNIQUE制約自体はテーブル定義の時点で行えるが，UNIQUE制約によるエラーのみを検知することができない(主キーによる競合は検知できる)．  
 よって，はこんだて内ではINSERT前にSELECTを行うことでUNIQUE制約による競合を解消している．  
-```
-final DishesSchema? _conflictSchema = await (select(dishesTable)..where((t) =>
+    ```
+    final DishesSchema? _conflictSchema = await (select(dishesTable)..where((t) => // 競合データの検索
         t.name.equals(entry.name.value))).getSingleOrNull();
-if (_conflictSchema != null) return _conflictSchema.id;  // 競合データが存在した場合はそのIDを返して処理を終了させる
-```
+    if (_conflictSchema != null) return _conflictSchema.id;  // 競合データが存在した場合はそのIDを返して処理を終了させる
+    ```
+2. 一部上書き  
+データの更新などがあった場合に一部だけを上書きする処理が必要になる．
+    ```
+    return await (update(dishesTable)..where((t) =>
+          t.name.equals(entry.name.value))).write(DishesTableCompanion(category: entry.category));
+    ```
+一部だけを指定してwriteすることで上書きできる．

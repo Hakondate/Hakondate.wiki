@@ -95,4 +95,4 @@ UNIQUE制約自体はテーブル定義の時点で行えるが，UNIQUE制約�
     return await (update(dishesTable)..where((t) =>
           t.name.equals(entry.name.value))).write(DishesTableCompanion(category: entry.category));
     ```
-一部だけを指定してwriteすることで上書きできる．
+    一部だけを指定してwriteすることで上書きできる．
